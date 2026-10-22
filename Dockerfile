@@ -13,8 +13,7 @@ RUN npm ci && npm run build
 # =====================================================
 # APP - ROOT
 # -----------------------------------------------------
-FROM neunerlei/php-nginx:8.3 AS app_root
-
+FROM neunerlei/php-nginx:8.3@sha256:fa4d98d41af1ff9e745278164eaa82f4f632c0c55f3f0fc1903fa3c80b1c18ba AS app_root
 LABEL org.opencontainers.image.authors="HAWKI Team <ki@hawk.de>"
 LABEL org.opencontainers.image.description="The HAWKI application image"
 

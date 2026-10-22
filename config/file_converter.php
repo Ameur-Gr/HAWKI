@@ -49,6 +49,13 @@ return [
         ],
         'docling' => [
             'api_url' => env('DOCLING_API_URL', 'http://docling-serve:5001'),
+            // Docling Serve defaults to the `standard` pipeline (layout + local OCR).
+            // Set to `vlm` to run pages through a VLM preset instead, which is what
+            // routes the conversion to a remote (API-based) model.
+            'pipeline' => env('DOCLING_PIPELINE', 'standard'),
+            // Preset id registered in docling-serve via DOCLING_SERVE_CUSTOM_VLM_PRESETS.
+            // `default` resolves to DOCLING_SERVE_DEFAULT_VLM_PRESET.
+            'vlm_preset' => env('DOCLING_VLM_PRESET'),
             'class' => DoclingConverter::class,
             'timeout' => env('DOCLING_FILE_CONVERTER_TIMEOUT', 240),
         ],

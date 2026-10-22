@@ -27,9 +27,10 @@ class DoclingConverter extends AbstractFileConverter
                 $file->getStream(),
                 $file->getOriginalFilename()
             )
-            ->post(rtrim($this->config['api_url'], '/') . '/v1/convert/file', [
-                'to_formats' => 'md',
-            ]);
+            ->post(
+                rtrim($this->config['api_url'], '/') . '/v1/convert/file',
+                $this->buildConversionOptions()
+            );
 
         if (!$response->successful()) {
             throw ConversionFailedException::forFailedResponse($this, $response);
@@ -52,6 +53,37 @@ class DoclingConverter extends AbstractFileConverter
                 content: $markdown,
             )
         );
+    }
+
+    /**
+     * Builds the multipart options sent to `POST /v1/convert/file`.
+     *
+     * Docling Serve runs its `standard` pipeline (layout analysis + local OCR) unless
+     * the request explicitly selects the `vlm` pipeline. A server-side default VLM
+     * preset is only consulted for requests that select that pipeline *and* name a
+     * preset ("default" resolves to `DOCLING_SERVE_DEFAULT_VLM_PRESET`), so both fields
+     * must be sent together for a remote VLM/OCR engine to be used at all.
+     *
+     * @return array<string, string>
+     */
+    private function buildConversionOptions(): array
+    {
+        $options = ['to_formats' => 'md'];
+
+        $pipeline = $this->config['pipeline'] ?? 'standard';
+        if (!is_string($pipeline) || $pipeline === '' || $pipeline === 'standard') {
+            return $options;
+        }
+
+        $options['pipeline'] = $pipeline;
+
+        if ($pipeline === 'vlm') {
+            $preset = $this->config['vlm_preset'] ?? null;
+            $options['vlm_pipeline_preset'] =
+                is_string($preset) && $preset !== '' ? $preset : 'default';
+        }
+
+        return $options;
     }
 
     public function isAvailable(): bool
