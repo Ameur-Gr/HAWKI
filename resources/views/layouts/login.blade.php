@@ -42,7 +42,7 @@
 
             <header class="blablador-intro">
                 <img
-                    src="{{ asset('img/blablador-icon.svg') }}"
+                    src="{{ asset('img/blablador.svg') }}"
                     alt="Blablador"
                     class="blablador-logo"
                 >
