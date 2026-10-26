@@ -111,10 +111,10 @@ data:
 
   FILE_CONVERTER: "docling"
   DOCLING_API_URL: "http://docling-serve:5001"
-  # `vlm` sends whole pages to the remote preset configured in docling-serve
-  # (DOCLING_SERVE_CUSTOM_VLM_PRESETS). Use `standard` for local layout + OCR.
-  DOCLING_PIPELINE: "vlm"
-  DOCLING_VLM_PRESET: "alias_ocr"
+
+  DOCLING_PIPELINE: "standard"
+
+  DOCLING_OCR_PRESET: "alias_ocr"
   # Keep above DOCLING_SERVE_MAX_SYNC_WAIT (900s) so docling's timeout response
   # is surfaced instead of the HTTP client giving up first.
   DOCLING_FILE_CONVERTER_TIMEOUT: "960"

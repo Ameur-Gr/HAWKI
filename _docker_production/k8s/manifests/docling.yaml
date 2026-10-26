@@ -23,25 +23,16 @@ spec:
               value: "true"
             - name: DOCLING_SERVE_LOG_LEVEL
               value: "INFO"
-            # Upper bound for synchronous /v1/convert/file requests. Must stay
-            # below the caller's timeout (DOCLING_FILE_CONVERTER_TIMEOUT) so the
-            # caller receives docling's 504 instead of its own timeout.
             - name: DOCLING_SERVE_MAX_SYNC_WAIT
               value: "900"
             - name: DOCLING_DEBUG_PROFILE_PIPELINE_TIMINGS
               value: "true"
             - name: DOCLING_NUM_THREADS
               value: "4"
-            # Required for any outbound call, i.e. for the API-based VLM preset
-            # below. Without it docling raises OperationNotAllowed.
             - name: DOCLING_SERVE_ENABLE_REMOTE_SERVICES
               value: "true"
-            # Only required for per-request `vlm_pipeline_custom_config` bodies.
-            # Server-side presets are admin config and work without it.
             - name: DOCLING_SERVE_ALLOW_CUSTOM_VLM_CONFIG
               value: "true"
-            # Fallback for clients sending `vlm_pipeline_preset=default`.
-            # HAWKI sends the preset id explicitly (DOCLING_VLM_PRESET).
             - name: DOCLING_SERVE_DEFAULT_VLM_PRESET
               value: "alias_ocr"
             - name: DOCLING_SERVE_CUSTOM_VLM_PRESETS
@@ -49,28 +40,24 @@ spec:
                 secretKeyRef:
                   name: custom-vlm-config
                   key: vlm_presets
-            # Inference runs on the remote API, so the standard pipeline's local
-            # model weights are never needed (and would only slow startup).
             - name: DOCLING_SERVE_LOAD_MODELS_AT_BOOT
-              value: "false"
-          # /ready also checks that the background queue processor is alive.
+              value: "true"
           readinessProbe:
             httpGet:
               path: /ready
               port: 5001
-            initialDelaySeconds: 20
+            initialDelaySeconds: 30
             periodSeconds: 10
             timeoutSeconds: 5
-            failureThreshold: 6
-          # /health is a plain liveness check and does not gate on models.
+            failureThreshold: 30
           livenessProbe:
             httpGet:
               path: /health
               port: 5001
-            initialDelaySeconds: 60
+            initialDelaySeconds: 120
             periodSeconds: 30
             timeoutSeconds: 10
-            failureThreshold: 4
+            failureThreshold: 6
           resources:
             requests:
               cpu: "4"
