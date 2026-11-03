@@ -62,3 +62,4 @@ google-chrome-stable_current_amd64.deb
 
 #kubernetes-secret
 custom-vlm-config.yaml
+custom-ocr-config.yaml

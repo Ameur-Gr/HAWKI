@@ -112,9 +112,19 @@ data:
   FILE_CONVERTER: "docling"
   DOCLING_API_URL: "http://docling-serve:5001"
 
+  # HAWKI nginx sits in front of PHP-FPM. Its base image defaults to 60s for
+  # both FastCGI timeouts, which cuts off long-running document conversions
+  # before PHP/docling can finish. Keep these above
+  # DOCLING_FILE_CONVERTER_TIMEOUT (960s).
+  NGINX_PROXY_READ_TIMEOUT: "1200s"
+  NGINX_PROXY_SEND_TIMEOUT: "1200s"
+
   DOCLING_PIPELINE: "standard"
 
-  DOCLING_OCR_PRESET: "alias_ocr"
+  # "rapidocr_torch" runs local RapidOCR on the A100 through PyTorch. Set to
+  # "alias_ocr" to switch back to the remote alias-ocr preset registered in
+  # docling-serve, or leave empty to use docling-serve's local auto OCR.
+  DOCLING_OCR_PRESET: "rapidocr_torch"
   # Keep above DOCLING_SERVE_MAX_SYNC_WAIT (900s) so docling's timeout response
   # is surfaced instead of the HTTP client giving up first.
   DOCLING_FILE_CONVERTER_TIMEOUT: "960"

@@ -58,11 +58,13 @@ class DoclingConverter extends AbstractFileConverter
     /**
      * Builds the multipart options sent to `POST /v1/convert/file`.
      *
-     * Docling Serve runs its `standard` pipeline (layout analysis + local OCR) unless
-     * the request explicitly selects the `vlm` pipeline. A server-side default VLM
-     * preset is only consulted for requests that select that pipeline *and* name a
-     * preset ("default" resolves to `DOCLING_SERVE_DEFAULT_VLM_PRESET`), so both fields
-     * must be sent together for a remote VLM/OCR engine to be used at all.
+     * The `standard` pipeline runs layout analysis and then OCR. When an
+     * `ocr_preset` is configured (for example the remote `alias_ocr` preset
+     * registered in docling-serve), it is sent explicitly so the server does
+     * not fall back to its local `auto` OCR engine.
+     *
+     * The `vlm` pipeline replaces layout + OCR entirely. In that mode no OCR
+     * preset is sent; the VLM preset is selected instead.
      *
      * @return array<string, string>
      */
@@ -72,6 +74,11 @@ class DoclingConverter extends AbstractFileConverter
 
         $pipeline = $this->config['pipeline'] ?? 'standard';
         if (!is_string($pipeline) || $pipeline === '' || $pipeline === 'standard') {
+            $ocrPreset = $this->config['ocr_preset'] ?? null;
+            if (is_string($ocrPreset) && $ocrPreset !== '') {
+                $options['ocr_preset'] = $ocrPreset;
+            }
+
             return $options;
         }
 

@@ -210,7 +210,7 @@ spec:
 
           containers:
             - name: model-sync
-              image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/hawki:0.1.13
+              image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/hawki:0.1.14
 
               command:
                 - /bin/sh

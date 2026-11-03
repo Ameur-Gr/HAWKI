@@ -5,6 +5,11 @@ metadata:
   namespace: hawki2-ns
 spec:
   replicas: 1
+  # The deployment requests the node's only GPU, so a rolling update cannot
+  # schedule the replacement pod until the old one exits. Recreate avoids a
+  # permanently Pending rollout.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: docling-serve
@@ -13,9 +18,19 @@ spec:
       labels:
         app: docling-serve
     spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values:
+                      - NVIDIA-A100-PCIE-40GB
+                      - NVIDIA-A100-80GB-PCIe
       containers:
         - name: docling
-          image: quay.io/docling-project/docling-serve-cpu:v1.37.0
+          image: quay.io/docling-project/docling-serve-cu128:v1.37.0
           ports:
             - containerPort: 5001
           env:
@@ -28,7 +43,22 @@ spec:
             - name: DOCLING_DEBUG_PROFILE_PIPELINE_TIMINGS
               value: "true"
             - name: DOCLING_NUM_THREADS
-              value: "4"
+              value: "8"
+            # Use the A100 for the torch layout/table stages. The
+            # rapidocr_torch preset uses the same PyTorch CUDA runtime for OCR.
+            # The default ONNX RapidOCR path in this image remains CPU-only.
+            - name: DOCLING_DEVICE
+              value: "cuda"
+            - name: DOCLING_PERF_PAGE_BATCH_SIZE
+              value: "8"
+            - name: DOCLING_SERVE_OCR_BATCH_SIZE
+              value: "16"
+            - name: DOCLING_SERVE_LAYOUT_BATCH_SIZE
+              value: "16"
+            - name: DOCLING_SERVE_ENG_LOC_NUM_WORKERS
+              value: "1"
+            - name: NVIDIA_DRIVER_CAPABILITIES
+              value: "compute,utility"
             - name: DOCLING_SERVE_ENABLE_REMOTE_SERVICES
               value: "true"
             - name: DOCLING_SERVE_ALLOW_CUSTOM_VLM_CONFIG
@@ -40,6 +70,23 @@ spec:
                 secretKeyRef:
                   name: custom-vlm-config
                   key: vlm_presets
+            # OCR presets used by the standard pipeline. They are registered
+            # admin-side via the custom-ocr-config secret so neither HAWKI nor
+            # API clients need the upstream bearer token. `rapidocr_torch` runs
+            # local RapidOCR through PyTorch CUDA; `alias_ocr` is the remote
+            # fallback.
+            - name: DOCLING_SERVE_CUSTOM_OCR_PRESETS
+              valueFrom:
+                secretKeyRef:
+                  name: custom-ocr-config
+                  key: ocr_presets
+            # Default to local auto OCR for direct API clients. HAWKI selects
+            # rapidocr_torch explicitly, and alias_ocr stays available as the
+            # remote fallback via DOCLING_OCR_PRESET.
+            - name: DOCLING_SERVE_DEFAULT_OCR_PRESET
+              value: "auto"
+            - name: DOCLING_SERVE_ALLOWED_OCR_PRESETS
+              value: "auto,rapidocr,rapidocr_torch,easyocr,tesseract,tesserocr,alias_ocr"
             - name: DOCLING_SERVE_LOAD_MODELS_AT_BOOT
               value: "true"
           readinessProbe:
@@ -60,11 +107,13 @@ spec:
             failureThreshold: 6
           resources:
             requests:
-              cpu: "4"
-              memory: "8Gi"
-            limits:
               cpu: "8"
               memory: "16Gi"
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "16"
+              memory: "32Gi"
+              nvidia.com/gpu: "1"
 
 ---
 apiVersion: v1

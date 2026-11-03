@@ -53,6 +53,9 @@ return [
             // Set to `vlm` to run pages through a VLM preset instead, which is what
             // routes the conversion to a remote (API-based) model.
             'pipeline' => env('DOCLING_PIPELINE', 'standard'),
+            // OCR preset registered in docling-serve via DOCLING_SERVE_CUSTOM_OCR_PRESETS.
+            // Sent as `ocr_preset` for the `standard` pipeline only.
+            'ocr_preset' => env('DOCLING_OCR_PRESET'),
             // Preset id registered in docling-serve via DOCLING_SERVE_CUSTOM_VLM_PRESETS.
             // `default` resolves to DOCLING_SERVE_DEFAULT_VLM_PRESET.
             'vlm_preset' => env('DOCLING_VLM_PRESET'),
