@@ -1,0 +1,67 @@
+# GPU Operator time-slicing configuration for HAWKI docling workers.
+#
+# This ConfigMap is intentionally opt-in per node. It has no "default"
+# entry, so nodes receive a configuration only when labelled with:
+#
+#   nvidia.com/device-plugin.config=<key>
+#
+# A100 80GB node:
+#   kubectl label node blabladork8s-worker-a100-80-wk2lj-4qkv7 \
+#     nvidia.com/device-plugin.config=a100-80-10 --overwrite
+#
+# V100 16GB node:
+#   kubectl label node blabladork8s-worker-v100-09686746 \
+#     nvidia.com/device-plugin.config=v100-16-2 --overwrite
+#
+# The ClusterPolicy must reference this ConfigMap without setting a default:
+#
+#   kubectl patch clusterpolicy cluster-policy --type merge -p '{
+#     "spec": {
+#       "devicePlugin": {
+#         "config": {
+#           "name": "time-slicing-config"
+#         }
+#       }
+#     }
+#   }'
+#
+# After changing the ConfigMap, restart the GPU discovery pods:
+#
+#   kubectl rollout restart -n gpu-operator daemonset/nvidia-device-plugin-daemonset
+#   kubectl rollout restart -n gpu-operator daemonset/gpu-feature-discovery
+#
+# Time-slicing shares GPU compute and memory. It does not provide the memory
+# or fault isolation of MIG. Keep per-node worker counts conservative.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: time-slicing-config
+  namespace: gpu-operator
+data:
+  # 10 slots on the A100 80GB node. Each docling RQ worker requests one
+  # nvidia.com/gpu; the node exposes the physical GPU as 10 shared replicas.
+  a100-80-10: |-
+    version: v1
+    flags:
+      migStrategy: none
+    sharing:
+      timeSlicing:
+        renameByDefault: false
+        failRequestsGreaterThanOne: true
+        resources:
+          - name: nvidia.com/gpu
+            replicas: 10
+
+  # 2 slots on the V100 16GB node. Two workers use about 10.4 GB of the
+  # 16 GB VRAM; a third worker has too little headroom.
+  v100-16-2: |-
+    version: v1
+    flags:
+      migStrategy: none
+    sharing:
+      timeSlicing:
+        renameByDefault: false
+        failRequestsGreaterThanOne: true
+        resources:
+          - name: nvidia.com/gpu
+            replicas: 2
