@@ -1,4 +1,7 @@
-# RQ-based docling-serve API and A100 worker.
+# RQ-based docling-serve API and A100/V100 workers.
+#
+# Worker images are built from deploy/docling/images. Keep the image tags here
+# in sync with that build script.
 #
 # The existing docling-serve Service is switched to the RQ API only after the
 # worker passes a smoke test. The old local-engine deployment remains available
@@ -101,6 +104,13 @@ metadata:
   namespace: hawki2-ns
 spec:
   replicas: 10
+  # The A100 node exposes 10 GPU slots and all 10 are occupied by workers.
+  # Surge pods cannot schedule, so replace one pod at a time.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: docling-serve-rq-worker-a100
@@ -110,6 +120,8 @@ spec:
         app: docling-serve-rq-worker-a100
     spec:
       automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: hawki-registry
       terminationGracePeriodSeconds: 900
       affinity:
         nodeAffinity:
@@ -122,7 +134,8 @@ spec:
                       - blabladork8s-worker-a100-80-wk2lj-4qkv7
       containers:
         - name: worker
-          image: quay.io/docling-project/docling-serve-cu128:v1.37.0
+          # Built from deploy/docling/images/Dockerfile.a100.
+          image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/docling-serve-traverse:v1.37.0-cu128
           imagePullPolicy: IfNotPresent
           command: ["docling-serve"]
           args: ["rq-worker"]
@@ -174,6 +187,11 @@ spec:
               value: "auto"
             - name: DOCLING_SERVE_ALLOWED_OCR_PRESETS
               value: "auto,rapidocr,rapidocr_torch,easyocr,tesseract,tesserocr,alias_ocr"
+            # Recover text nested under misclassified pictures during Markdown
+            # export. The custom worker image exposes this flag via
+            # docling-jobkit; upstream docling-serve does not.
+            - name: DOCLING_MD_TRAVERSE_PICTURES
+              value: "true"
           resources:
             requests:
               cpu: "1"
@@ -192,6 +210,13 @@ metadata:
   namespace: hawki2-ns
 spec:
   replicas: 2
+  # The V100 node has one GPU slot per worker. A default rolling update tries
+  # to surge a third pod and cannot schedule it, so replace pods one by one.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: docling-serve-rq-worker-v100
@@ -215,7 +240,8 @@ spec:
                       - blabladork8s-worker-v100-09686746
       containers:
         - name: worker
-          image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/docling-serve-v100:v1.37.0-cu126
+          # Built from deploy/docling/images/Dockerfile.v100.
+          image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/docling-serve-v100:v1.37.0-cu126-traverse
           imagePullPolicy: IfNotPresent
           command: ["docling-serve"]
           args: ["rq-worker"]
@@ -268,6 +294,11 @@ spec:
               value: "auto"
             - name: DOCLING_SERVE_ALLOWED_OCR_PRESETS
               value: "auto,rapidocr,rapidocr_torch,easyocr,tesseract,tesserocr,alias_ocr"
+            # Recover text nested under misclassified pictures during Markdown
+            # export. The custom worker image exposes this flag via
+            # docling-jobkit; upstream docling-serve does not.
+            - name: DOCLING_MD_TRAVERSE_PICTURES
+              value: "true"
           resources:
             requests:
               cpu: "1"

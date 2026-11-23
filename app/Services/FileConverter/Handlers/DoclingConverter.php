@@ -74,6 +74,8 @@ class DoclingConverter extends AbstractFileConverter
 
         $pipeline = $this->config['pipeline'] ?? 'standard';
         if (!is_string($pipeline) || $pipeline === '' || $pipeline === 'standard') {
+            $options['do_pdf_heading_hierarchy'] = 'true';
+
             $ocrPreset = $this->config['ocr_preset'] ?? null;
             if (is_string($ocrPreset) && $ocrPreset !== '') {
                 $options['ocr_preset'] = $ocrPreset;

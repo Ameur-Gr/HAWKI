@@ -1,0 +1,15 @@
+# A100 docling-serve worker with opt-in Markdown picture traversal.
+#
+# Build from deploy/docling/images:
+#   docker build -f Dockerfile.a100 \
+#     -t registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/docling-serve-traverse:v1.37.0-cu128 .
+FROM quay.io/docling-project/docling-serve-cu128:v1.37.0
+
+USER 0
+
+COPY patch_jobkit_traverse.py /tmp/patch_jobkit_traverse.py
+RUN /opt/app-root/bin/python /tmp/patch_jobkit_traverse.py \
+    && rm -f /tmp/patch_jobkit_traverse.py \
+    && chown -R 1001:0 /opt/app-root
+
+USER 1001

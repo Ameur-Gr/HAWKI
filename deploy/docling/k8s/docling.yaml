@@ -4,7 +4,7 @@ metadata:
   name: docling-serve
   namespace: hawki2-ns
 spec:
-  # The only docling backend is the RQ API from docling-rq.yaml.
+  # The only docling backend is the RQ API from deploy/docling/k8s/docling-rq.yaml.
   selector:
     app: docling-serve-rq-api
   ports:

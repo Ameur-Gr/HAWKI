@@ -1,0 +1,76 @@
+name: Docling Workers
+
+on:
+  pull_request:
+    paths:
+      - 'deploy/docling/**'
+      - '.github/workflows/docling-workers.yml'
+  push:
+    branches:
+      - 'hawk/testing'
+      - 'hawk/prod'
+    paths:
+      - 'deploy/docling/**'
+      - '.github/workflows/docling-workers.yml'
+  workflow_dispatch:
+    inputs:
+      push:
+        description: Push the built images to the JSC registry
+        type: boolean
+        default: false
+      tag:
+        description: Image tag prefix (defaults to sha-<commit>)
+        type: string
+        required: false
+      runner:
+        description: Runner label with enough disk for the CUDA image build
+        type: string
+        default: ubuntu-latest
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate patch script
+        run: python -m py_compile deploy/docling/images/patch_jobkit_traverse.py
+
+      - name: Validate build script
+        run: bash -n deploy/docling/images/build.sh
+
+      - name: Check Dockerfile patch paths
+        run: |
+          grep -q 'COPY patch_jobkit_traverse.py' deploy/docling/images/Dockerfile.a100
+          grep -q 'COPY patch_jobkit_traverse.py' deploy/docling/images/Dockerfile.v100
+
+  build:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+
+      - name: Log in to the JSC registry
+        if: inputs.push
+        uses: docker/login-action@v4
+        with:
+          registry: registry.jsc.fz-juelich.de
+          username: ${{ secrets.DOCLING_REGISTRY_USERNAME }}
+          password: ${{ secrets.DOCLING_REGISTRY_PASSWORD }}
+
+      - name: Build and optionally push
+        working-directory: deploy/docling/images
+        env:
+          TAG: ${{ inputs.tag || format('sha-{0}', github.sha) }}
+          PUSH: ${{ inputs.push && '1' || '0' }}
+        run: ./build.sh
