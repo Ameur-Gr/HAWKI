@@ -47,6 +47,6 @@
         </div>
     </div>
     <!-- <div class="logo-panel">
-            <img src="{{ asset('img/logo.svg') }}" alt="">
+            <img src="{{ asset('img/blablador.svg') }}" alt="Blablador">
         </div> -->
 </div>

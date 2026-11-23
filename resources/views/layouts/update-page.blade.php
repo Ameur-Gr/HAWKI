@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blablador IS UPDATING!</title>
-    <link rel="icon" href="{{ asset('favicon.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
     <x-css-layers/>
     <x-early-frontend-bridge/>
 </head>
 <body>
 <div class="container">
     <div class="content">
-        <img id="HAWK_logo" src="{{ asset('img/logo.svg')}}" alt="">
+        <img id="blablador_logo" src="{{ asset('img/blablador.svg') }}" alt="Blablador">
         <h1>Welcome to Blablador</h1>
         <img src="https://i.pinimg.com/originals/ed/77/47/ed7747ca797333eb6447917b803af306.gif" alt="">
         <h2>We are updating Blablador right now!<br>Please try again later :)</h2>
@@ -55,7 +55,7 @@
         text-align: center;
     }
 
-    #HAWK_logo {
+    #blablador_logo {
         max-width: 10rem;
         height: auto;
     }

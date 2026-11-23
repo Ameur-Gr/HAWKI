@@ -28,8 +28,8 @@ RUN npm run build
 # APP - ROOT
 # -----------------------------------------------------
 FROM neunerlei/php-nginx:8.3@sha256:fa4d98d41af1ff9e745278164eaa82f4f632c0c55f3f0fc1903fa3c80b1c18ba AS app_root
-LABEL org.opencontainers.image.authors="HAWKI Team <ki@hawk.de>"
-LABEL org.opencontainers.image.description="The HAWKI application image"
+LABEL org.opencontainers.image.authors="Blablador Team"
+LABEL org.opencontainers.image.description="The Blablador application image"
 
 RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=apt-lib,target=/var/lib/apt,sharing=locked\

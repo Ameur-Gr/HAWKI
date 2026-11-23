@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'HAWKI'),
+    'name' => env('APP_NAME', 'Blablador'),
     'version' => json_decode(file_get_contents(__DIR__ . '/hawki_version.json'), true)['version'],
 
     // Allows you to add a custom value as a cache buster.

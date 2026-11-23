@@ -44,7 +44,7 @@
                             <div class="darkMode-switch">
                                 <div class="toggle-area" onclick="SwitchDarkMode(true)">
                                     <div id="theme-toggle">
-                                        <img id="darkMode-switch-icon" src="{{ asset('img/moon.svg') }}" alt="HAWK Logo" width="20px">
+                                        <img id="darkMode-switch-icon" src="{{ asset('img/moon.svg') }}" alt="" width="20px">
                                     </div>
                                 </div>
                             </div>
@@ -69,10 +69,10 @@
                 <div class="content-text-container">
                     <p>{{ __('AboutHAWKI_Info') }}</p>
                     <p>
-                        <a class="accentText contributor-title" target="_blank" href="https://www.hawk.de/en/university/organization-and-persons/register-of-persons/stefan-wolwer"><b>Prof. Stefan Wölwer</b></a>{{ __('AboutHAWKI_StefanInfo') }}<br/>
-                        <a class="accentText contributor-title" target="_blank" href="https://www.hawk.de/de/hochschule/organisation-und-personen/personenverzeichnis/jonas-trippler"><b>Jonas Trippler</b></a>{{ __('AboutHAWKI_JonasInfo') }}<br/>
-                        <a class="accentText contributor-title" target="_blank" href="https://www.hawk.de/de/hochschule/organisation-und-personen/personenverzeichnis/vincent-timm"><b>Vincent Timm</b></a>{{ __('AboutHAWKI_VincentInfo') }}<br/>
-                        <a class="accentText contributor-title" target="_blank" href="https://www.hawk.de/de/hochschule/organisation-und-personen/personenverzeichnis/arian-sadafi"><b>Arian Sadafi</b></a>{{ __('AboutHAWKI_ArianInfo') }}</p>
+                        <span class="accentText contributor-title"><b>Dr. Alexandre Strube</b></span>{{ __('AboutHAWKI_AlexandreInfo') }}<br/>
+                        <span class="accentText contributor-title"><b>Dr. Konstantin Rushchanskii</b></span>{{ __('AboutHAWKI_KonstantinInfo') }}<br/>
+                        <span class="accentText contributor-title"><b>Dr. Andrii Savchenko</b></span>{{ __('AboutHAWKI_AndriiInfo') }}<br/>
+                        <span class="accentText contributor-title"><b>Ameur Garraoui</b></span>{{ __('AboutHAWKI_AmeurInfo') }}</p>
                     </p>
                 </div>
             </div>

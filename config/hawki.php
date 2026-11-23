@@ -15,14 +15,14 @@ return [
     */
 
     'migration' => [
-        'name' => env('HAWKI_NAME', 'HAWKI'),
-        'username' => env('HAWKI_USERNAME', 'HAWKI'),
-        'email' => 'HAWKI@hawk.de',
+        'name' => env('HAWKI_NAME', 'Blablador'),
+        'username' => env('HAWKI_USERNAME', 'Blablador'),
+        'email' => 'blablador@fz-juelich.de',
         'employeetype' => 'system',
-        'avatar_id' => env('HAWKI_AVATAR', 'hawkiAvatar.jpg'),
+        'avatar_id' => env('HAWKI_AVATAR', 'blablador-icon.svg'),
     ],
 
-    'aiHandle' => '@'. env('AI_MENTION_HANDLE', 'hawki'),
+    'aiHandle' => '@'. env('AI_MENTION_HANDLE', 'Blablador'),
 
     'security' => [
         'passkey' => [

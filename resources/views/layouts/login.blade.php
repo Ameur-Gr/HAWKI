@@ -159,7 +159,7 @@
             return;
         }
 
-        const label = `Sign in with ${provider}`;
+        const label = 'Login';
 
         if (action instanceof HTMLInputElement) {
             action.value = label;
@@ -558,7 +558,7 @@
             const loginForm = document.getElementById('hawkiLoginForm');
 
             if (!account || !password || !loginForm) {
-                console.error('The expected HAWKI login fields were not found.');
+                console.error('The expected Blablador login fields were not found.');
                 return;
             }
 
@@ -568,7 +568,7 @@
             const csrfInput = loginForm.querySelector('input[name="_token"]');
 
             if (!csrfInput) {
-                console.error('The HAWKI CSRF token was not found.');
+                console.error('The Blablador CSRF token was not found.');
                 return;
             }
 

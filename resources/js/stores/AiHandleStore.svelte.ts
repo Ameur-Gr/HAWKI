@@ -42,4 +42,4 @@ export class AiHandleStore {
     }
 }
 
-export const aiHandleStore = new AiHandleStore(getConfig().ai?.handle ?? '@hawki');
+export const aiHandleStore = new AiHandleStore(getConfig().ai?.handle ?? '@Blablador');
