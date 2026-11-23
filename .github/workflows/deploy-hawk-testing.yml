@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - 'hawk/testing'
+    paths-ignore:
+      - 'deploy/docling/**'
+      - '.github/workflows/docling-workers.yml'
 
 jobs:
   build-and-push:
@@ -46,6 +49,8 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             CACHE_BUSTER=${{ github.sha }}
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache-testing
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache-testing,mode=max,ignore-error=true
 
   deploy:
     runs-on: ubuntu-latest

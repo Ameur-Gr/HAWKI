@@ -3,10 +3,24 @@
 # -----------------------------------------------------
 FROM neunerlei/node-nginx:25 AS node_builder
 
-# Add the app sources
-COPY --chown=www-data:www-data . .
+# Install dependencies first so source changes do not invalidate npm ci.
+COPY --chown=www-data:www-data package.json package-lock.json ./
 
-RUN npm ci && npm run build
+# node_builder runs as www-data (UID 33); the cache mount must match that
+# ownership or npm cannot create its cache files.
+RUN --mount=type=cache,id=npm-cache-www-data,target=/tmp/npm-cache,uid=33,gid=33,sharing=locked \
+    npm ci --cache /tmp/npm-cache --no-audit --no-fund
+
+# Add only the inputs the frontend build needs. This keeps PHP/backend-only
+# changes from invalidating the Vite build layer. Extend this list if the
+# frontend starts importing new top-level files.
+COPY --chown=www-data:www-data resources/js ./resources/js
+COPY --chown=www-data:www-data resources/css ./resources/css
+COPY --chown=www-data:www-data .vite ./.vite
+COPY --chown=www-data:www-data .svelte ./.svelte
+COPY --chown=www-data:www-data vite.config.ts svelte.config.js postcss.config.js tsconfig.json ./
+
+RUN npm run build
 
 # =====================================================
 # APP service
@@ -56,12 +70,6 @@ COPY --chmod=755 --chown=www-data:www-data docker/app/dev.command.sh /usr/bin/de
 # -----------------------------------------------------
 FROM app_root AS app_prod
 
-# Allow the build process to inject a custom cache buster
-ARG CACHE_BUSTER=default
-ENV APP_CACHE_BUSTER=${CACHE_BUSTER}
-
-COPY --chown=www-data:www-data docker/app /container/custom
-
 # Install the composer dependencies, without running any scripts, this allows us to install the dependencies
 # in a single layer and caching them even if the source files are changed
 COPY --chown=www-data:www-data ./composer.json ./composer.json
@@ -70,11 +78,28 @@ COPY --chown=www-data:www-data ./composer.lock ./composer.lock
 # Install the composer dependencies, without running any scripts, this allows us to install the dependencies
 # in a single layer and caching them even if the source files are changed
 # However, since the "laravel-backup" package is not really well suited for a docker container environment,
-# we drop it directly after installing the dependencies. This way we can keep it in the "composer.json" for on-host
+# we drop it from the lockfile before installing. This way we can keep it in the "composer.json" for on-host
 # installations, but it won't be included in the final image.
-RUN composer remove --no-cache --no-progress --no-interaction --verbose --no-scripts spatie/laravel-backup \
-    && composer install --no-dev --no-cache --no-progress --no-interaction --verbose --no-autoloader \
-    && composer clear-cache
+
+# Composer also runs as www-data here, so the cache mount must be owned by UID 33.
+# GitHub occasionally drops package downloads with an OpenSSL EOF; retry so a
+# single flaky connection does not fail the image build.
+# Plugins are disabled during the dependency install because composer-include-files
+# hooks post-install-cmd and expects autoload files that --no-autoloader skips here.
+# The later `composer dump-autoload` runs the plugin after autoload files exist.
+RUN --mount=type=cache,id=composer-cache-www-data,target=/tmp/composer-cache,uid=33,gid=33,sharing=locked \
+    export COMPOSER_CACHE_DIR=/tmp/composer-cache COMPOSER_MAX_PARALLEL_HTTP=4 \
+    && composer remove --no-install --no-audit --no-progress --no-interaction --verbose --no-scripts --no-plugins spatie/laravel-backup \
+    && for attempt in 1 2 3; do \
+         echo "Composer install attempt ${attempt}"; \
+         composer install --no-dev --no-scripts --no-plugins --no-progress --no-interaction --verbose --no-autoloader && break; \
+         if [ "${attempt}" = "3" ]; then exit 1; fi; \
+         sleep 5; \
+       done
+
+# Container entrypoint/config files do not affect Composer, so copy them after
+# the dependency layer to avoid invalidating it when they change.
+COPY --chown=www-data:www-data docker/app /container/custom
 
 # Add the app sources
 COPY --chown=www-data:www-data . .
@@ -95,3 +120,8 @@ RUN mkdir -p /var/www/html/storage/framework/cache && chown www-data:www-data /v
 
 # Copy our container overrides
 COPY docker/app/errors.nginx.conf /container/templates/nginx/snippets/errors.nginx.conf
+
+# Allow the build process to inject a custom cache buster.
+# Keep this last so a new cache-buster value does not invalidate expensive build layers.
+ARG CACHE_BUSTER=default
+ENV APP_CACHE_BUSTER=${CACHE_BUSTER}

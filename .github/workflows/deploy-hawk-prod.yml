@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - 'hawk/prod'
+    paths-ignore:
+      - 'deploy/docling/**'
+      - '.github/workflows/docling-workers.yml'
 
 jobs:
   build-and-push:
@@ -46,6 +49,8 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             CACHE_BUSTER=${{ github.sha }}
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache-prod
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache-prod,mode=max,ignore-error=true
 
   deploy:
     runs-on: ubuntu-latest
