@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureRoomsEnabled;
 use App\Http\Middleware\LocaleSettingMiddleware;
 use App\Http\Middleware\SystemContextBootingMiddleware;
 use Illuminate\Foundation\Application;
@@ -23,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->redirectGuestsTo('/login');
         $middleware->statefulApi();
+        $middleware->alias([
+            'rooms.enabled' => EnsureRoomsEnabled::class,
+        ]);
         $middleware->web(
             append: [
                 LocaleSettingMiddleware::class,

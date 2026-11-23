@@ -530,9 +530,10 @@ function exportPrintPage() {
     if (activeModule === 'chat') {
         if (!activeConv) return;
         slug = activeConv.slug;
-    } else {
-        if (!activeRoom) return;
+    } else if (activeModule === 'groupchat' && typeof activeRoom !== 'undefined' && activeRoom) {
         slug = activeRoom.slug;
+    } else {
+        return;
     }
 
     history.replaceState(null, '', '/');

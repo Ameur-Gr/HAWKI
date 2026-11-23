@@ -163,11 +163,14 @@ JsonApiRoute::server('v1')
             ->readOnly();
 
         $server->resource('rooms', \App\Http\Controllers\Api\V1\RoomController::class)
-            ->readOnly();
+            ->readOnly()
+            ->middleware('rooms.enabled');
 
         $server->resource('room-messages', RoomMessageController::class)
-            ->readOnly();
+            ->readOnly()
+            ->middleware('rooms.enabled');
 
         $server->resource('room-members', RoomMemberController::class)
-            ->readOnly();
+            ->readOnly()
+            ->middleware('rooms.enabled');
     });

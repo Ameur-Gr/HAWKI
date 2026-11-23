@@ -28,7 +28,11 @@
     <script src="{{ asset('js/chatlog_functions.js') }}"></script>
     <script src="{{ asset('js/inputfield_functions.js') }}"></script>
     <script src="{{ asset('js/message_functions.js') }}"></script>
-    <script src="{{ asset('js/groupchat_functions.js') }}"></script>
+    @if(config('features.rooms'))
+        <script src="{{ asset('js/groupchat_functions.js') }}"></script>
+    @else
+        <script src="{{ asset('js/edit_panel_functions.js') }}"></script>
+    @endif
     <script src="{{ asset('js/syntax_modifier.js') }}"></script>
     <script src="{{ asset('js/settings_functions.js') }}"></script>
     <script src="{{ asset('js/encryption.js') }}"></script>
@@ -59,7 +63,9 @@
         @yield('content')
     </div>
 </div>
-@include('partials.home.modals.add-member-modal')
+@if(config('features.rooms'))
+    @include('partials.home.modals.add-member-modal')
+@endif
 @include('partials.home.modals.session-expiry-modal')
 @include('partials.home.modals.file-viewer-modal')
 @include('partials.home.modals.announcements-modal')
@@ -93,13 +99,14 @@
         setSessionCheckerTimer(0);
         CheckModals();
 
-        const tempLink = @json(session('invitation_tempLink'));
-        if (tempLink) {
-            await handleTempLinkInvitation(tempLink);
-        }
+        @if(config('features.rooms'))
+            const tempLink = @json(session('invitation_tempLink'));
+            if (tempLink) {
+                await handleTempLinkInvitation(tempLink);
+            }
 
-        handleUserInvitations();
-
+            handleUserInvitations();
+        @endif
 
         //Module Checkup
         setActiveSidebarButton(activeModule);

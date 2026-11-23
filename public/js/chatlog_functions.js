@@ -269,7 +269,10 @@ async function markAsSeen(element) {
     setTimeout(() => {
         setMessageStatusAsRead(element);
 
-        if (document.querySelectorAll('.message[data-read_stat="false"]').length === 0) {
+        if (document.querySelectorAll('.message[data-read_stat="false"]').length === 0
+            && activeModule === 'groupchat'
+            && typeof activeRoom !== 'undefined'
+            && activeRoom) {
             flagRoomUnreadMessages(activeRoom.slug, false);
         }
 
@@ -283,6 +286,10 @@ async function markAsSeen(element) {
 }
 
 async function markAllAsRead(slug) {
+    if (activeModule !== 'groupchat' || typeof activeRoom === 'undefined' || !activeRoom) {
+        return;
+    }
+
     // Legacy support -> If we are currently not in the conversation with the slug
     // we MUST open it, otherwise we can't show the information.
     if (activeRoom.slug !== slug) {

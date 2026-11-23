@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\Broadcast;
 // });
 
 Broadcast::channel('Rooms.{roomSlug}', function (User $user, string $roomSlug) {
+    if (!config('features.rooms')) {
+        return false;
+    }
+
     $room = Room::where('slug', $roomSlug)->firstOrFail();
 
     $isMember = $room->isMember($user->id);

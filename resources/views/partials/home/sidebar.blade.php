@@ -8,13 +8,15 @@
                     {{ __("Chat") }}
                 </div>
             </button>
-            @php $tooltipId = str()->uuid() @endphp
-            <button id="groupchat-sb-btn" onclick="onSidebarButtonDown('groupchat')" class="btn-sm sidebar-btn tooltip-parent" aria-labelledby="{{ $tooltipId }}">
-                <x-icon name="assistant-icon" aria-hidden="true"/>
-                <div class="label tooltip tt-abs-left" aria-hidden="true" id="{{ $tooltipId }}">
-                    {{ __("Groupchat") }}
-                </div>
-            </button>
+            @if(config('features.rooms'))
+                @php $tooltipId = str()->uuid() @endphp
+                <button id="groupchat-sb-btn" onclick="onSidebarButtonDown('groupchat')" class="btn-sm sidebar-btn tooltip-parent" aria-labelledby="{{ $tooltipId }}">
+                    <x-icon name="assistant-icon" aria-hidden="true"/>
+                    <div class="label tooltip tt-abs-left" aria-hidden="true" id="{{ $tooltipId }}">
+                        {{ __("Groupchat") }}
+                    </div>
+                </button>
+            @endif
             @php $tooltipId = str()->uuid() @endphp
             <button id="profile-sb-btn" onclick="onSidebarButtonDown('profile')" class="btn-sm sidebar-btn sidebar-btn-profile tooltip-parent" aria-labelledby="{{ $tooltipId }}">
                 <div class="profile-icon round-icon" aria-hidden="true">

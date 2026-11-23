@@ -33,19 +33,21 @@ class HomeController extends Controller
 
         $userData = [
             'convs' => $user->conversations()->with('messages')->get(),
-            'rooms' => $user->rooms()->with('messages')->get()->map(function ($room) use ($user) {
-                $member = $room->members()->where('user_id', $user->id)->first();
+            'rooms' => config('features.rooms')
+                ? $user->rooms()->with('messages')->get()->map(function ($room) use ($user) {
+                    $member = $room->members()->where('user_id', $user->id)->first();
 
-                $raw = $room->toArray();
-                $raw['hasUnreadMessages'] = false;
-                foreach ($room->messages as $message) {
-                    if (!$message->isReadBy($member)) {
-                        $raw['hasUnreadMessages'] = true;
-                        break;
+                    $raw = $room->toArray();
+                    $raw['hasUnreadMessages'] = false;
+                    foreach ($room->messages as $message) {
+                        if (!$message->isReadBy($member)) {
+                            $raw['hasUnreadMessages'] = true;
+                            break;
+                        }
                     }
-                }
-                return $raw;
-            })->toArray()
+                    return $raw;
+                })->toArray()
+                : []
         ];
 
         $activeModule = $requestModule;
@@ -76,6 +78,9 @@ class HomeController extends Controller
                 $chatData = $aiConvService->load($slug);
                 break;
             case 'groupchat':
+                if (!config('features.rooms')) {
+                    return response()->json(['error' => 'Module not valid!'], 404);
+                }
                 $chatData = $roomService->load($slug);
                 break;
             default:

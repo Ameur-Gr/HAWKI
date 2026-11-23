@@ -128,6 +128,10 @@ class StreamController extends Controller
         }
 
         if ($validatedData['broadcast']) {
+            if (!config('features.rooms')) {
+                return response()->json(['error' => 'Module not valid!'], 404);
+            }
+
             $room = Room::where('slug', $validatedData['slug'])->firstOrFail();
             try {
                 $model = $this->aiService->getModels()->findOneOrFail($validatedData['payload']['model']);

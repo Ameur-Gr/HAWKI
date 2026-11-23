@@ -48,6 +48,10 @@ class StorageProxyController extends Controller
 
     private function streamAvatar(Request $request, StoredFileIdentifier $identifier): StreamedResponse
     {
+        if ($identifier->category === StoredFileCategory::ROOM_AVATAR) {
+            abort_unless(config('features.rooms'), 404);
+        }
+
         return $this->createStreamResponse(
             $request,
             $this->getFileOrFail($this->avatarStorage, $identifier)
@@ -56,6 +60,8 @@ class StorageProxyController extends Controller
 
     private function streamGroupFile(Request $request, StoredFileIdentifier $identifier): StreamedResponse
     {
+        abort_unless(config('features.rooms'), 404);
+
         $file = $this->getFileOrFail($this->fileStorageService, $identifier);
 
         $attachable = $this->attachmentService->findOneByStoredFileIdentifier($identifier)?->attachable;
