@@ -106,7 +106,9 @@ data:
     echo "Running HAWKI config sync..."
 
     php artisan config:clear
-    php artisan ai:config:sync --force
+    # The explicit command bypasses the image entrypoint, so PHP CLI keeps its
+    # 128M default. The full model sync exceeds that.
+    php -d memory_limit=1024M artisan ai:config:sync --force
 
     echo "HAWKI model synchronization completed."
 
@@ -210,7 +212,7 @@ spec:
 
           containers:
             - name: model-sync
-              image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/hawki:0.1.14
+              image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/hawki:0.1.16
 
               command:
                 - /bin/sh

@@ -19,9 +19,11 @@ spec:
 
       containers:
         - name: scheduler
-          image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/hawki:0.1.14
+          image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/hawki:0.1.16
 
           args:
+            - gosu
+            - www-data
             - php
             - artisan
             - schedule:work
@@ -71,6 +73,9 @@ spec:
             - name: hawki-storage
               mountPath: /var/www/html/storage/app
 
+            - name: logs
+              mountPath: /var/www/html/storage/logs
+
             - name: provider-config
               mountPath: /var/www/html/config/model_providers.php
               subPath: model_providers.php
@@ -84,6 +89,9 @@ spec:
         - name: hawki-storage
           persistentVolumeClaim:
             claimName: hawki-storage
+
+        - name: logs
+          emptyDir: {}
 
         - name: provider-config
           configMap:

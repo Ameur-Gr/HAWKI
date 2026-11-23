@@ -10,6 +10,10 @@ data:
   APP_ENV: "production"
   APP_DEBUG: "false"
   APP_TIMEZONE: "CET"
+  # Send Laravel logs to the container output so `kubectl logs` sees errors.
+  # Avoids a root-owned storage/logs/laravel.log breaking error handling.
+  LOG_CHANNEL: "stderr"
+  LOG_LEVEL: "info"
   APP_LOCALE: "en_US"
   APP_FALLBACK_LOCALE: "de_DE"
   ENVIRONMENT: "production"
