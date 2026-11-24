@@ -98,6 +98,6 @@ The service can only be operated responsibly if no personal data is entered.
 
 **Contact for questions:**
 
-Dr. Alexandre Strube, Dr. Konstantin Rushchanskii, Dr. Andrii Savchenko, or Ameur Garraoui.
+Alexandre Strube, Konstantin Rushchanskii, Andrii Savchenko, or Ameur Garraoui.
 
 Regardless of these guidelines, the terms of the model providers used by Blablador apply.

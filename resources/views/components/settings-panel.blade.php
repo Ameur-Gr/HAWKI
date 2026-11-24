@@ -69,9 +69,9 @@
                 <div class="content-text-container">
                     <p>{{ __('AboutHAWKI_Info') }}</p>
                     <p>
-                        <span class="accentText contributor-title"><b>Dr. Alexandre Strube</b></span>{{ __('AboutHAWKI_AlexandreInfo') }}<br/>
-                        <span class="accentText contributor-title"><b>Dr. Konstantin Rushchanskii</b></span>{{ __('AboutHAWKI_KonstantinInfo') }}<br/>
-                        <span class="accentText contributor-title"><b>Dr. Andrii Savchenko</b></span>{{ __('AboutHAWKI_AndriiInfo') }}<br/>
+                        <span class="accentText contributor-title"><b>Alexandre Strube</b></span>{{ __('AboutHAWKI_AlexandreInfo') }}<br/>
+                        <span class="accentText contributor-title"><b>Konstantin Rushchanskii</b></span>{{ __('AboutHAWKI_KonstantinInfo') }}<br/>
+                        <span class="accentText contributor-title"><b>Andrii Savchenko</b></span>{{ __('AboutHAWKI_AndriiInfo') }}<br/>
                         <span class="accentText contributor-title"><b>Ameur Garraoui</b></span>{{ __('AboutHAWKI_AmeurInfo') }}</p>
                     </p>
                 </div>

@@ -98,6 +98,6 @@ Der Dienst kann nur verantwortungsvoll betrieben werden, wenn keine personenbezo
 
 **Kontakt bei Fragen:**
 
-Dr. Alexandre Strube, Dr. Konstantin Rushchanskii, Dr. Andrii Savchenko oder Ameur Garraoui.
+Alexandre Strube, Konstantin Rushchanskii, Andrii Savchenko oder Ameur Garraoui.
 
 Ungeachtet dieses Leitfadens gelten die Nutzungsbedingungen der von Blablador genutzten Modellanbieter.
