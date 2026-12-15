@@ -43,7 +43,7 @@ data:
   BLABLADOR_API_URL: "http://llmstack-router-service.default.svc.cluster.local/v1"
   BLABLADOR_PING_URL: "http://llmstack-router-service.default.svc.cluster.local/v1/models"
 
-  DEFAULT_MODEL: "alias-fast"
+  DEFAULT_MODEL: "deepseek-v4.1-flash-at-hzdr"
   DEFAULT_WEBSEARCH_MODEL: "alias-huge"
   DEFAULT_FILEUPLOAD_MODEL: "alias-fast"
   DEFAULT_VISION_MODEL: "alias-huge"
@@ -51,6 +51,15 @@ data:
   TITLE_GENERATOR_MODEL: "alias-fast"
   PROMPT_IMPROVEMENT_MODEL: "alias-fast"
   SUMMARIZER_MODEL: "alias-fast"
+
+  # Retry a request with the next model when the selected one fails before
+  # producing any output. Models that keep failing are temporarily tried last.
+  # The default model is part of the chain as well so requests for another
+  # model can still fall back to DeepSeek before the alias models.
+  AI_FAILOVER_ENABLED: "true"
+  AI_FAILOVER_CHAIN: "deepseek-v4.1-flash-at-hzdr,alias-large,alias-fast"
+  AI_FAILOVER_FAILURE_THRESHOLD: "2"
+  AI_FAILOVER_COOLDOWN_SECONDS: "300"
   
   # Database
   DB_CONNECTION: "mysql"

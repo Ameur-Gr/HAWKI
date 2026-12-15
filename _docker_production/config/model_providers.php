@@ -3,7 +3,7 @@
 return [
 
     'default_models' => [
-        'default_model' => env('DEFAULT_MODEL', 'alias-fast'),
+        'default_model' => env('DEFAULT_MODEL', 'deepseek-v4.1-flash-at-hzdr'),
         'default_web_search_model' => env('DEFAULT_WEBSEARCH_MODEL', 'alias-fast'),
         'default_file_upload_model' => env('DEFAULT_FILEUPLOAD_MODEL', 'alias-huge'),
         'default_vision_model' => env('DEFAULT_VISION_MODEL', 'alias-huge'),
@@ -19,6 +19,16 @@ return [
     ],
 
     'system_models_ext_app' => [
+    ],
+
+    'failover' => [
+        'enabled' => (bool)filter_var(env('AI_FAILOVER_ENABLED', false), FILTER_VALIDATE_BOOL),
+        'chain' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('AI_FAILOVER_CHAIN', ''))
+        ))),
+        'failure_threshold' => (int) env('AI_FAILOVER_FAILURE_THRESHOLD', 2),
+        'cooldown_seconds' => (int) env('AI_FAILOVER_COOLDOWN_SECONDS', 300),
     ],
 
     'providers' => [
