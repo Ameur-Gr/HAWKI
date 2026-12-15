@@ -121,6 +121,14 @@ RUN mkdir -p /var/www/html/storage/framework/cache && chown www-data:www-data /v
 # Copy our container overrides
 COPY docker/app/errors.nginx.conf /container/templates/nginx/snippets/errors.nginx.conf
 
+# Kill requests that never finish (stuck SSE streams, hung docling/LLM calls).
+# Without this, one leaked worker per stuck request exhausts pm.max_children and
+# new requests (including login) queue forever. Wall-clock based, unlike PHP's
+# max_execution_time; keep it above the nginx 1200s stream timeout.
+RUN sed -i '/^pm\.max_requests = /a request_terminate_timeout = 1800s' \
+        /container/templates/php/fpm/www.conf \
+    && grep -q '^request_terminate_timeout = 1800s' /container/templates/php/fpm/www.conf
+
 # Allow the build process to inject a custom cache buster.
 # Keep this last so a new cache-buster value does not invalidate expensive build layers.
 ARG CACHE_BUSTER=default
