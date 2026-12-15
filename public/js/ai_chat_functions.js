@@ -4,6 +4,26 @@ let chatItemTemplate;
 let activeConv;
 let chatlogElement;
 
+const announcedModelFailovers = new Set();
+
+function announceModelFailover(from, to) {
+    if (!from || !to || from === to) {
+        return;
+    }
+
+    // Do not repeat the same notice on every message while a model is down.
+    const key = `${from}->${to}`;
+    if (announcedModelFailovers.has(key)) {
+        return;
+    }
+    announcedModelFailovers.add(key);
+
+    window.oldUiBridge.triggerSendToast(
+        window.__('legacy.aiChat.modelFailover', {from, to}),
+        'info'
+    );
+}
+
 function initializeAiChatModule(chatsObject) {
     convMessageTemplate = document.getElementById('message-template');
     chatItemTemplate = document.getElementById('selection-item-template');
@@ -197,7 +217,7 @@ async function buildRequestObjectForAiConv(
                 response.triggerBodyChunk(data);
 
                 // This clears out the status element implicitly.
-                if (headerReceived && data.type !== 'status') {
+                if (headerReceived && data.type !== 'status' && data.type !== 'model_failover') {
                     messageTextEl.replaceChildren();
                 }
 
@@ -205,6 +225,13 @@ async function buildRequestObjectForAiConv(
                     window.oldUiBridge.triggerSendToast(
                         data.content, 'error'
                     );
+
+                    // Do not leave an empty assistant bubble behind when the
+                    // request failed before any text was streamed.
+                    if (!isUpdate && messageElement && (!msg || msg.trim() === '')) {
+                        messageElement.remove();
+                    }
+
                     response.triggerReceived();
                     resolve();
                     return;
@@ -215,10 +242,14 @@ async function buildRequestObjectForAiConv(
                         message_role: 'assistant',
                         content: '',
                         completion: false,
-                        model: msgAttributes['model'],
+                        model: data.model ?? msgAttributes['model'],
                         tools: msgAttributes['metadata'].tools,
                         params: msgAttributes['metadata'].params
                     };
+
+                    if (data.requested_model && data.model) {
+                        announceModelFailover(data.requested_model, data.model);
+                    }
 
                     let reusesElement = true;
                     if (!messageElement) {
@@ -249,6 +280,13 @@ async function buildRequestObjectForAiConv(
                 } else if (data.type === 'status') {
                     createStatusElement(data.status, messageElement);
                     return;
+                } else if (data.type === 'model_failover') {
+                    if (messageObj) {
+                        messageObj.model = data.to ?? data.model ?? messageObj.model;
+                    }
+
+                    announceModelFailover(data.from, data.to);
+                    return;
                 } else if (data.type === 'message') {
                     const content = data.content;
                     msg += content;
@@ -263,6 +301,9 @@ async function buildRequestObjectForAiConv(
                 } else if (data.type === 'completion') {
                     messageObj.content = data.content;
                     messageObj.completion = data.isDone;
+                    if (data.model) {
+                        messageObj.model = data.model;
+                    }
                     messageElement.dataset.rawMsg = msg;
                 } else {
                     console.warn('Unknown data type received:', data.type);

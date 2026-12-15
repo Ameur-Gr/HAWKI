@@ -249,6 +249,13 @@ const connectWebSocket = async (roomSlug) => {
                         window.oldUiBridge.triggerSendToast(window.__('legacy.groupchat.serverError'), 'error');
                     }
 
+                    if (receivedPacket.data.modelFailover && typeof announceModelFailover === 'function') {
+                        announceModelFailover(
+                            receivedPacket.data.modelFailover.from,
+                            receivedPacket.data.modelFailover.to
+                        );
+                    }
+
                     if (receivedPacket.data.isGenerating) {
                         // Display the typing indicator for the user
                         addUserToTypingList(receivedPacket.data.model, true);

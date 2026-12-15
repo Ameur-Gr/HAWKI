@@ -6,7 +6,8 @@
         },
         "aiChat": {
             "noResponse": "The AI did not return a response, or the request was aborted. Please try again.",
-            "streamProcessingError": "An error occurred while processing the AI response. Please try again."
+            "streamProcessingError": "An error occurred while processing the AI response. Please try again.",
+            "modelFailover": "The model :from is currently unavailable. Answering with :to instead."
         },
         "export": {
             "noDataError": "There is no data available to export"
