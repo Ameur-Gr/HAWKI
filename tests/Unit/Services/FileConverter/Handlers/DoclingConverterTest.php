@@ -187,4 +187,37 @@ class DoclingConverterTest extends TestCase
 
         $this->makeSut()->convert(FileReference::fromContent('report.pdf', '%PDF-1.4'));
     }
+
+    public function testItConvertThrowsConversionFailedExceptionWhenDoclingReportsFailureStatus(): void
+    {
+        Http::fake([
+            self::API_URL . '/*' => Http::response([
+                'status' => 'failure',
+                'document' => ['md_content' => null],
+                'errors' => [
+                    ['error_message' => 'docling-parse could not load document'],
+                ],
+            ], 200),
+        ]);
+
+        $this->expectException(ConversionFailedException::class);
+        $this->expectExceptionMessageMatches('/failure/');
+        $this->expectExceptionMessageMatches('/docling-parse could not load document/');
+
+        $this->makeSut()->convert(FileReference::fromContent('corrupt.pdf', '%PDF-1.4'));
+    }
+
+    public function testItConvertAcceptsSuccessStatus(): void
+    {
+        Http::fake([
+            self::API_URL . '/*' => Http::response([
+                'status' => 'success',
+                'document' => ['md_content' => '# Converted Content'],
+            ], 200),
+        ]);
+
+        $result = $this->makeSut()->convert(FileReference::fromContent('report.pdf', '%PDF-1.4'));
+
+        static::assertCount(1, $result);
+    }
 }

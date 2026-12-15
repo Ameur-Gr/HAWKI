@@ -38,9 +38,36 @@ class DoclingConverter extends AbstractFileConverter
 
         $result = $response->json();
 
+        if (!is_array($result)) {
+            throw ConversionFailedException::forString(
+                $this,
+                'Docling returned a non-JSON or unexpected response body'
+            );
+        }
+
+        $status = $result['status'] ?? null;
+        if (is_string($status) && $status !== '' && $status !== 'success') {
+            throw ConversionFailedException::forString(
+                $this,
+                sprintf(
+                    'Docling reported status "%s": %s',
+                    $status,
+                    $this->describeErrors($result)
+                )
+            );
+        }
+
         $markdown = $result['document']['md_content'] ?? null;
 
-        if (!$markdown) {
+        if (!is_string($markdown) || trim($markdown) === '') {
+            $errors = $result['errors'] ?? [];
+            if (is_array($errors) && $errors !== []) {
+                throw ConversionFailedException::forString(
+                    $this,
+                    'Docling returned no markdown: ' . $this->describeErrors($result)
+                );
+            }
+
             return new FileCollection();
         }
 
@@ -53,6 +80,35 @@ class DoclingConverter extends AbstractFileConverter
                 content: $markdown,
             )
         );
+    }
+
+    /**
+     * Produce a short, safe diagnostic string from Docling's error array.
+     *
+     * @param array<string, mixed> $result
+     */
+    private function describeErrors(array $result): string
+    {
+        $errors = $result['errors'] ?? null;
+        if (!is_array($errors) || $errors === []) {
+            return 'no error details returned';
+        }
+
+        $messages = [];
+        foreach ($errors as $error) {
+            if (!is_array($error)) {
+                continue;
+            }
+
+            $message = $error['error_message'] ?? null;
+            if (is_string($message) && $message !== '') {
+                $messages[] = $message;
+            }
+        }
+
+        return $messages === []
+            ? 'no error details returned'
+            : implode('; ', array_slice($messages, 0, 3));
     }
 
     /**
