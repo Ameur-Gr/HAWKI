@@ -19,7 +19,7 @@ spec:
 
       containers:
         - name: scheduler
-          image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/hawki:0.1.16
+          image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/hawki:0.1.17
 
           args:
             - gosu
