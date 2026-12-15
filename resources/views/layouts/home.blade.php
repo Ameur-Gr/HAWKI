@@ -24,12 +24,12 @@
     <script src="{{ asset('js/functions.js') }}"></script>
     <script src="{{ asset('js/home_functions.js') }}"></script>
     <script src="{{ asset('js/stream_functions.js') }}"></script>
-    <script src="{{ asset('js/ai_chat_functions.js') }}"></script>
+    <script src="{{ asset('js/ai_chat_functions.js') }}?v={{ filemtime(public_path('js/ai_chat_functions.js')) }}"></script>
     <script src="{{ asset('js/chatlog_functions.js') }}"></script>
-    <script src="{{ asset('js/inputfield_functions.js') }}"></script>
+    <script src="{{ asset('js/inputfield_functions.js') }}?v={{ filemtime(public_path('js/inputfield_functions.js')) }}"></script>
     <script src="{{ asset('js/message_functions.js') }}"></script>
     @if(config('features.rooms'))
-        <script src="{{ asset('js/groupchat_functions.js') }}"></script>
+        <script src="{{ asset('js/groupchat_functions.js') }}?v={{ filemtime(public_path('js/groupchat_functions.js')) }}"></script>
     @else
         <script src="{{ asset('js/edit_panel_functions.js') }}"></script>
     @endif
