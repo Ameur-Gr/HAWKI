@@ -123,7 +123,10 @@
             },
             "modelPicker": {
                 "switchModel": "Aktuelles Modell wechseln",
-                "placeholder": "Modellauswahl"
+                "placeholder": "Modellauswahl",
+                "searchPlaceholder": "Modelle durchsuchen…",
+                "clearSearch": "Suche löschen",
+                "noResults": "Keine Modelle gefunden"
             },
             "fileChips": {
                 "conflictMessage": "Vom aktuellen Modell nicht unterstützt",

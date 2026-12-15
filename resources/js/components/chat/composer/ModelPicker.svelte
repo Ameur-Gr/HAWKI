@@ -57,6 +57,10 @@
             itemSnippet={itemSnippet}
             triggerValue={triggerValue}
             placeholder={__('chat.composer.modelPicker.placeholder')}
+            searchable
+            searchPlaceholder={__('chat.composer.modelPicker.searchPlaceholder')}
+            clearSearchLabel={__('chat.composer.modelPicker.clearSearch')}
+            noResultsText={__('chat.composer.modelPicker.noResults')}
             onValueChange={handleModelChange}
             triggerProps={mergeProps(a.props, {class: 'chat-model-trigger'})}
             contentProps={{class: 'chat-model-content'}}
@@ -82,10 +86,10 @@
 
     :global(.select-content.chat-model-content.select-content--dropdown) {
         max-height: min(24rem, calc(var(--bits-floating-available-height, 999px) - var(--space-4)));
-        overflow-y: auto;
     }
 
-    :global(.chat-model-content .select-item[data-highlighted]) {
+    :global(.chat-model-content .select-item[data-highlighted]),
+    :global(.chat-model-content .select-item.select-item-search-highlighted) {
         font-weight: inherit;
     }
 
