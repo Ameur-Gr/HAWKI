@@ -3,7 +3,13 @@ kind: Deployment
 metadata:
   name: hawki-app
 spec:
-  replicas: 1
+  replicas: 4
+  minReadySeconds: 30
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app: hawki-app
@@ -13,13 +19,18 @@ spec:
         app: hawki-app
     spec:
       automountServiceAccountToken: false
-
       imagePullSecrets:
         - name: hawki-registry
-
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: hawki-app
       containers:
         - name: app
-          image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/hawki:0.1.16
+          image: registry.jsc.fz-juelich.de/kaas/rke2-clusters/blablador/hawki:0.1.17
 
           ports:
             - containerPort: 80
@@ -30,88 +41,31 @@ spec:
             - configMapRef:
                 name: hawki-config
 
-          # env:
-          #   - name: APP_NAME
-          #     value: "HAWKI2"
-          #   - name: APP_ENV
-          #     value: "prod"
-          #   - name: APP_DEBUG
-          #     value: "0"
-
-          #   - name: APP_PROTOCOL
-          #     value: "https"
-          #   - name: APP_HOST
-          #     value: "test-c.blablador.fz-juelich.de"
-
-          #   - name: DOCKER_PROJECT_HOST
-          #     value: "hawki-app"
-          #   - name: DOCKER_PROJECT_PROTOCOL
-          #     value: "http"
-
-          #   - name: ENVIRONMENT
-          #     value: "production"
-
-          #   - name: DB_CONNECTION
-          #     value: "mysql"
-          #   - name: DB_HOST
-          #     value: "mysql"
-          #   - name: DB_PORT
-          #     value: "3306"
-          #   - name: DB_DATABASE
-          #     value: "hawki1"
-          #   - name: DB_USERNAME
-          #     value: "hawki1"
-
-          #   - name: REDIS_HOST
-          #     value: "redis"
-          #   - name: REDIS_PORT
-          #     value: "6379"
-
-          #   - name: QUEUE_CONNECTION
-          #     value: "database"
-          #   - name: CACHE_STORE
-          #     value: "database"
-          #   - name: APP_TRUSTED_PROXIES
-          #     value: "*"
-              
-          #   - name: AUTHENTICATION_METHOD
-          #     value: "OIDC"
-
-          #   - name: OIDC_IDP
-          #     value: "https://login.helmholtz.de/oauth2"
-            
-          #   - name: OIDC_LOGOUT_URI
-          #     value: "https://login.helmholtz.de/oauth2-as/oauth2-authz"
-          #   - name: OIDC_CLIENT_ID
-          #     value: "blablador"
-
-          #   - name: OIDC_CLIENT_SECRET
-          #     valueFrom:
-          #       secretKeyRef:
-          #         name: hawki-secrets
-          #         key: OIDC_CLIENT_SECRET
-
-          #   - name: OIDC_SCOPES
-          #     value: "email"
-
-          #   # - name: OIDC_PKCE_METHOD
-          #   #   value: "S256"
-
-          #   # - name: OIDC_USERNAME_VAR
-          #   #   value: "JSC"
-
-          #   # - name: OIDC_NAME_VAR
-          #   #   value: "JSC"
-
-          #   - name: OIDC_EMPLOYEETYPE_VAR
-          #     value: "name"
-
-          
-
+          env:
+            - name: PHP_FPM_MAX_CHILDREN
+              value: "50"
+            # Pre-spawn the full worker pool so the first SSE request after a
+            # rollout does not pay the PHP-FPM fork/initialization cost.
+            - name: PHP_FPM_START_SERVERS
+              value: "50"
+            - name: PHP_FPM_MIN_SPARE_SERVERS
+              value: "50"
+            - name: PHP_FPM_MAX_SPARE_SERVERS
+              value: "50"
+            # The OIDC client (jumbojett) keeps state/nonce in PHP's native
+            # session, not Laravel's. With >1 replica that session must be
+            # shared, so /etc/php-session/zz-session.ini points PHP at Redis.
+            # Requires the `php-session-ini` Secret in this namespace.
+            - name: PHP_INI_SCAN_DIR
+              value: "/usr/local/etc/php/conf.d:/etc/php-session"
 
           volumeMounts:
             - name: hawki-storage
               mountPath: /var/www/html/storage/app
+
+            - name: php-session-ini
+              mountPath: /etc/php-session
+              readOnly: true
 
             - name: logs
               mountPath: /var/www/html/storage/logs
@@ -141,6 +95,13 @@ spec:
             periodSeconds: 20
             failureThreshold: 3
 
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "8Gi"
       volumes:
         - name: hawki-storage
           persistentVolumeClaim:
@@ -148,6 +109,10 @@ spec:
 
         - name: logs
           emptyDir: {}
+
+        - name: php-session-ini
+          secret:
+            secretName: php-session-ini
 
         - name: provider-config
           configMap:
@@ -168,3 +133,17 @@ spec:
   ports:
     - port: 80
       targetPort: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: hawki-app
+spec:
+  # Keep at least three of the four static app pods available during
+  # voluntary disruptions (node drains, upgrades). This does not protect
+  # against hardware failure.
+  minAvailable: 3
+  selector:
+    matchLabels:
+      app: hawki-app
