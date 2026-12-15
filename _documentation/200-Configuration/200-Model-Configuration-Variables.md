@@ -12,8 +12,9 @@ This document describes the environment variables available for fine-grained con
 6. [Tool Capability Variables](#tool-capability-variables)
 7. [Provider-Level Settings](#provider-level-settings)
 8. [Default and System Model Selection](#default-and-system-model-selection)
-9. [Best Practices](#best-practices)
-10. [Examples](#examples)
+9. [Automatic Model Failover](#automatic-model-failover)
+10. [Best Practices](#best-practices)
+11. [Examples](#examples)
 
 ---
 
@@ -339,6 +340,31 @@ DEFAULT_EXT_APP_VISION_MODEL=
 ```
 
 The model ID used here must match the `id` field of an active model in your config. These values are read directly from `.env` at runtime (not synced to the database), so they take effect immediately after `php hawki clear-cache`.
+
+---
+
+## Automatic Model Failover
+
+HAWKI can transparently retry a request with the next model in an ordered chain when the selected model fails before it produces any output. This applies to streaming chat, non-streaming responses (export and summaries), group chat and the external API, as well as internal system tasks such as title generation and prompt improvement.
+
+```bash
+# Enable failover and define the ordered fallback chain
+AI_FAILOVER_ENABLED=true
+AI_FAILOVER_CHAIN=alias-huge,alias-code
+
+# Open a model's circuit after this many failures ...
+AI_FAILOVER_FAILURE_THRESHOLD=2
+# ... and try it again after this many seconds
+AI_FAILOVER_COOLDOWN_SECONDS=300
+```
+
+The requested model gets the first attempt while it is healthy. If it fails, each model in `AI_FAILOVER_CHAIN` is tried in order. Duplicate entries are ignored, and models that are inactive or not allowed for the current usage type are skipped.
+
+After `AI_FAILOVER_FAILURE_THRESHOLD` failures a model is temporarily moved to the end of the candidate list for `AI_FAILOVER_COOLDOWN_SECONDS` seconds. Once the cooldown has elapsed the model is tried again (half-open); a successful request immediately clears its failure state. The state is stored in the application cache, so use a shared cache store (for example `CACHE_STORE=database`) when running multiple replicas.
+
+Failover only happens before the first visible token, tool call or reasoning event. Once the user has seen part of an answer it is never silently replaced by another model. The selected model is also left untouched: the next request starts with the same model the user chose. If a fallback was used, the chat shows a short notice containing both model names.
+
+Failover is not used for validation, authentication or authorisation errors, because another model would fail in exactly the same way.
 
 ---
 

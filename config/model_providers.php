@@ -59,6 +59,29 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    |   Model Failover
+    |--------------------------------------------------------------------------
+    |
+    |   When a requested model fails before it produced any output, HAWKI can
+    |   retry the request with the next model in this ordered list. Models that
+    |   fail repeatedly are temporarily tried last (circuit breaker).
+    |
+    |   AI_FAILOVER_CHAIN is a comma separated list of model IDs, e.g.:
+    |   "alias-huge,alias-code"
+    |
+    */
+    'failover' => [
+        'enabled' => (bool)filter_var(env('AI_FAILOVER_ENABLED', false), FILTER_VALIDATE_BOOL),
+        'chain' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('AI_FAILOVER_CHAIN', ''))
+        ))),
+        'failure_threshold' => (int) env('AI_FAILOVER_FAILURE_THRESHOLD', 2),
+        'cooldown_seconds' => (int) env('AI_FAILOVER_COOLDOWN_SECONDS', 300),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     |   Model Providers
     |--------------------------------------------------------------------------
     |
