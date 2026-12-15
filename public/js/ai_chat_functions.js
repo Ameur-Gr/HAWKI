@@ -434,6 +434,9 @@ async function initNewConv(firstMessage, payload) {
     //update active conv cache.
     activeConv = convData;
     window.oldUiMessageHistory.loadConversation('aiConv', convData);
+    // Remember the model the user had selected when this conversation was
+    // created, so returning to it later restores the same model.
+    window.persistCurrentModelForConversation(convData.slug);
 }
 
 function startNewChat() {
@@ -614,6 +617,7 @@ async function loadConv(btn = null, slug = null) {
         chatlogElement.classList.add('start-state');
     }
     window.oldUiMessageHistory.loadConversation('aiConv', activeConv);
+    window.applyModelForConversation(activeConv.slug);
     window.oldUiBridge.triggerLoadSystemPrompt(activeConv.system_prompt);
     loadMessagesOnGUI(convData.messages);
     setTimeout(() => scrollToLast(true), 500);
