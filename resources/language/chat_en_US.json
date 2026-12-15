@@ -87,7 +87,7 @@
             },
             "statusDot": {
                 "onlineLabel": "Online",
-                "onlineTooltip": "Online — fully available",
+                "onlineTooltip": "Online — the provider lists this model",
                 "unknownLabel": "Unknown",
                 "unknownAvailability": "Unknown availability",
                 "unknownTooltip": "Unknown availability — increased error rate",

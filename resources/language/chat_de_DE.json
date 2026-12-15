@@ -87,7 +87,7 @@
             },
             "statusDot": {
                 "onlineLabel": "Online",
-                "onlineTooltip": "Online — voll verfügbar",
+                "onlineTooltip": "Online — der Anbieter listet dieses Modell",
                 "unknownLabel": "Unbekannt",
                 "unknownAvailability": "Unbekannte Verfügbarkeit",
                 "unknownTooltip": "Unbekannte Verfügbarkeit — erhöhte Fehlerquote",

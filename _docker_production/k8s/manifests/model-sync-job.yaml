@@ -59,12 +59,12 @@ data:
       "$MODELS_JSON" \
       "$MODELS_FILE"
 
-    MODEL_COUNT="$(php /scripts/count-models.php "$MODELS_JSON")"
+    CHAT_MODEL_COUNT="$(php -r 'echo count(require $argv[1]);' "$MODELS_FILE")"
 
-    echo "Found $MODEL_COUNT models"
+    echo "Found $CHAT_MODEL_COUNT chat models"
 
-    if [ "$MODEL_COUNT" -eq 0 ]; then
-      echo "ERROR: Blablador returned zero models. Not updating HAWKI."
+    if [ "$CHAT_MODEL_COUNT" -eq 0 ]; then
+      echo "ERROR: Blablador returned zero chat-capable models. Not updating HAWKI."
       exit 1
     fi
 
@@ -143,10 +143,25 @@ data:
 
     $result = "<?php\n\nreturn [\n";
 
+    // /v1/models lists every registered router endpoint, including embeddings,
+    // image/audio generators and other specialised tools. Those endpoints are
+    // "online" but cannot answer a chat request, so keep them out of the chat
+    // model picker instead of showing them with a green status dot.
+    $nonChatPattern = '/(embedding|rerank|whisper|video|flux|image|anonym|visual[-\s]?geometry|bindcraft|bioemu|esmfold|proteina|rfdiffusion|vggt|cellgemma|ocr|voice|drama)/i';
+
     foreach ($models as $model) {
         $id = $model['id'] ?? null;
 
         if (!$id) {
+            continue;
+        }
+
+        if (($model['capabilities']['chat'] ?? null) === false) {
+            continue;
+        }
+
+        $root = (string)($model['root'] ?? '');
+        if (preg_match($nonChatPattern, $id . ' ' . $root) === 1) {
             continue;
         }
 
